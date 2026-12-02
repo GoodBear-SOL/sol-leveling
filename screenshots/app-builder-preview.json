@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Velora",
+      "hasCanvas": true,
+      "bodyTextLen": 259,
+      "bodyTextHash": "4fb863330aa117c5b606b8a56ee3515cf7bdf9ec3009702d904d5251ab4ab952",
+      "bodyTextPrefix": "HUNTER GATE Velora East of camp the beasts carry levels. Kill th",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Velora",
+      "hasCanvas": true,
+      "bodyTextLen": 259,
+      "bodyTextHash": "4fb863330aa117c5b606b8a56ee3515cf7bdf9ec3009702d904d5251ab4ab952",
+      "bodyTextPrefix": "HUNTER GATE Velora East of camp the beasts carry levels. Kill th",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

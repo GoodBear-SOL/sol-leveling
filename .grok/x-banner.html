@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 264px; overflow: hidden; background: #0C1210; }
+  .frame {
+    width: 1200px; height: 264px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 40% 90% at 78% 40%, rgba(240,161,74,0.32), transparent 70%),
+      radial-gradient(ellipse 50% 80% at 50% 140%, #182228, transparent 70%),
+      #0C1210;
+  }
+  .moth {
+    position: absolute;
+    right: -20px;
+    top: -30px;
+    width: 720px;
+    height: 340px;
+  }
+  .lockup {
+    position: absolute;
+    left: 72px;
+    top: 42px;
+  }
+  h1 {
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-weight: 400;
+    font-size: 72px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+    color: #E8EFE6;
+    line-height: 1;
+    text-shadow: 0 6px 18px rgba(12,18,16,0.8), 0 0 28px rgba(240,161,74,0.28);
+  }
+  .rule {
+    margin-top: 16px;
+    margin-left: 4px;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, #F0A14A, transparent);
+  }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(12,18,16,0.2) 0%, transparent 42%, rgba(6,8,7,0.15) 100%);
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <svg class="moth" viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="wL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#E8EFE6"/>
+          <stop offset="1" stop-color="#c9d4c4"/>
+        </linearGradient>
+        <linearGradient id="wR" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F0A14A"/>
+          <stop offset="0.6" stop-color="#E8EFE6"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="360" cy="190" rx="90" ry="40" fill="#F0A14A" opacity="0.35"/>
+      <path d="M360 170 C320 200 250 240 220 290 C205 318 250 328 292 300 C330 276 352 220 360 190 Z" fill="#182228" stroke="#F0A14A" stroke-opacity="0.5" stroke-width="1.5"/>
+      <path d="M360 170 C400 200 470 240 500 290 C515 318 470 328 428 300 C390 276 368 220 360 190 Z" fill="#14201c" stroke="#F0A14A" stroke-opacity="0.4" stroke-width="1.5"/>
+      <path d="M360 156 C320 70 210 18 120 40 C48 58 30 120 68 168 C112 220 230 228 320 190 C346 176 356 164 360 154 Z" fill="url(#wL)"/>
+      <path d="M360 156 C400 70 510 18 600 40 C672 58 690 120 652 168 C608 220 490 228 400 190 C374 176 364 164 360 154 Z" fill="url(#wR)"/>
+      <ellipse cx="190" cy="112" rx="16" ry="12" fill="#0C1210" opacity="0.5"/>
+      <ellipse cx="190" cy="112" rx="7" ry="5" fill="#F0A14A"/>
+      <ellipse cx="530" cy="112" rx="16" ry="12" fill="#0C1210" opacity="0.4"/>
+      <ellipse cx="530" cy="112" rx="7" ry="5" fill="#E8EFE6"/>
+      <ellipse cx="360" cy="176" rx="11" ry="52" fill="#E8EFE6"/>
+      <ellipse cx="360" cy="132" rx="9" ry="11" fill="#F0A14A"/>
+      <path d="M354 126 C346 96 332 76 318 62" fill="none" stroke="#E8EFE6" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M366 126 C374 96 388 76 402 62" fill="none" stroke="#E8EFE6" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="314" cy="58" r="3" fill="#F0A14A"/>
+      <circle cx="406" cy="58" r="3" fill="#F0A14A"/>
+      <circle cx="90" cy="250" r="2.4" fill="#F0A14A"/>
+      <circle cx="620" cy="230" r="2.2" fill="#E8EFE6" opacity="0.8"/>
+      <circle cx="560" cy="270" r="3" fill="#F0A14A" opacity="0.85"/>
+    </svg>
+    <div class="lockup">
+      <h1>VELORA</h1>
+      <div class="rule"></div>
+    </div>
+    <div class="vignette"></div>
+  </div>
+</body>
+</html>
