@@ -10,7 +10,7 @@ import { phantomBrowseHref, shortKey, useSolanaWallet } from "@/lib/solana-walle
 
 type Remote = DrawRemote & { tx: number; ty: number; seen: number };
 
-const MAP = 64 * 32;
+const MAP = 96 * 32;
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -842,7 +842,7 @@ export function VeloraApp() {
             <p className="mt-4 text-sm tracking-widest text-accent">HUNTER GATE</p>
             <h1 className="font-display text-5xl leading-none">Velora</h1>
             <p className="mt-3 text-muted">
-              East of camp the beasts carry levels. Kill them for coins and stat growth, then spend both before the rift.
+              Out past camp the beasts carry levels. Follow the roads or cut across the wild, kill for coins and stat growth, then spend both before the rift.
             </p>
             <label className="mt-5 block text-sm text-muted" htmlFor="hunter-name">
               Hunter name
