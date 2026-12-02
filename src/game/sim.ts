@@ -10,7 +10,7 @@ import {
   type StatKey,
 } from "./content";
 import type { HunterBlob, LogBlob } from "./save";
-import { TILE, buildWorld, hash, solidCircle, zoneAt, type World } from "./world";
+import { COLS, ROWS, CAMP_TX, CAMP_TY, TILE, buildWorld, hash, solidCircle, zoneAt, type World } from "./world";
 
 export type LogLine = { id: number; kind: "system" | "chat" | "world"; text: string; who?: string };
 
@@ -110,10 +110,10 @@ function bake(kind: BeastKind, level: number, elite: boolean) {
 }
 
 function findSpawn(tiles: Uint8Array, minDist: number, maxDist: number, salt: number) {
-  const campX = 8;
-  const campY = 32;
-  const cols = 64;
-  const rows = 64;
+  const campX = CAMP_TX;
+  const campY = CAMP_TY;
+  const cols = COLS;
+  const rows = ROWS;
   const ok = (x: number, y: number) => {
     if (x < 2 || y < 2 || x >= cols - 2 || y >= rows - 2) return false;
     const d = Math.hypot(x - campX, y - campY);
@@ -172,7 +172,7 @@ export class Sim {
     this.seedBeasts();
     this.pushLog({
       kind: "system",
-      text: "The gate is open. Beasts to the east carry levels, coins, and stat growth.",
+      text: "The gate is open. Beasts out in the wild carry levels, coins, and stat growth.",
     });
   }
 
@@ -249,7 +249,7 @@ export class Sim {
 
   snapshot(): Hud {
     const d = derived(this.player);
-    const zone = zoneAt(this.player.x);
+    const zone = zoneAt(this.player.x, this.player.y);
     const rank = rankOf(this.player.level);
     const npc = Math.hypot(this.player.x - this.world.npcX, this.player.y - this.world.npcY);
     return {
@@ -354,10 +354,7 @@ export class Sim {
     const facing = Math.hypot(p.fx, p.fy) || 1;
     p.fx /= facing;
     p.fy /= facing;
-    if (!solidCircle(this.world.tiles, blob.x, blob.y, PR)) {
-      p.x = blob.x;
-      p.y = blob.y;
-    }
+    // The world layout changed, so saved coordinates no longer mean anything: start at camp.
     p.hp = clamp(blob.hp, 1, this.maxHp());
     p.down = 0;
     this.cam.x = p.x;
@@ -506,7 +503,7 @@ export class Sim {
   private seedBeasts() {
     let id = 1;
     for (const kind of KINDS) {
-      for (let n = 0; n < kind.count; n++) {
+      for (let n = 0; n < Math.round(kind.count * 1.8); n++) {
         const spot = findSpawn(this.world.tiles, kind.minDist, kind.maxDist, id * 17 + n);
         if (!spot) continue;
         const elite = hash(id, n, 19) > 0.84;
@@ -811,8 +808,8 @@ export class Sim {
     const k = 1 - Math.exp(-8 * dt);
     this.cam.x += (this.player.x - this.cam.x) * k;
     this.cam.y += (this.player.y - this.cam.y) * k;
-    const mapW = 64 * TILE;
-    const mapH = 64 * TILE;
+    const mapW = COLS * TILE;
+    const mapH = ROWS * TILE;
     const halfW = Math.min(this.viewW / 2 / this.zoom, mapW / 2 - 1);
     const halfH = Math.min(this.viewH / 2 / this.zoom, mapH / 2 - 1);
     this.cam.x = clamp(this.cam.x, halfW, mapW - halfW);
