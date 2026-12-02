@@ -1,5 +1,5 @@
 import type { Beast, Floater, Particle, Sim } from "./sim";
-import { COLS, MARKS, ROWS, TILE, hash } from "./world";
+import { COLS, MARKS, ROWS, TILE, hash, ringAt } from "./world";
 
 export type DrawRemote = {
   id: string;
@@ -62,10 +62,10 @@ export function drawWorld(
       const sx = (tx * TILE - cam.x) * zoom + w / 2 + shakeX;
       const sy = (ty * TILE - cam.y) * zoom + h / 2 + shakeY;
       const size = TILE * zoom + 0.8;
-      const east = tx / COLS;
-      let floor = east < 0.32 ? "#15261c" : east < 0.52 ? "#1b2618" : east < 0.72 ? "#1a2228" : "#241714";
+      const ring = ringAt(tx, ty);
+      let floor = ["#15261c", "#1b2618", "#1a2228", "#241714"][ring]!;
       if (tile === 2) floor = "#2c261c";
-      if (tile === 5) floor = east < 0.45 ? "#24382c" : "#32281e";
+      if (tile === 5) floor = ring < 2 ? "#24382c" : "#32281e";
       if (tile === 0 || tile === 2 || tile === 5) {
         ctx.fillStyle = floor;
         ctx.fillRect(sx, sy, size, size);
