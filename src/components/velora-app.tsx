@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Coins, FlaskConical, Heart, ScrollText, ShoppingBag, Sparkles, Volume2, VolumeX, Wallet } from "lucide-react";
+import { Coins, FlaskConical, Heart, RotateCw, ScrollText, ShoppingBag, Sparkles, Volume2, VolumeX, Wallet } from "lucide-react";
 import { createAudio, type GameAudio } from "@/game/audio";
 import { ITEMS, STAT_BLURB, STAT_KEYS, rankOf, type StatKey } from "@/game/content";
 import { drawWorld, type DrawRemote } from "@/game/draw";
@@ -33,6 +33,28 @@ function textOf(value: unknown, max: number): string {
   return value.replace(/\s+/g, " ").trim().slice(0, max);
 }
 
+function isCoarsePointer(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+// Fullscreen + orientation lock works on Android Chrome and most wallet in-app browsers.
+// iOS Safari ignores it, so the portrait overlay below asks the player to rotate instead.
+async function tryLandscape() {
+  if (typeof document === "undefined" || !isCoarsePointer()) return;
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+  } catch {
+    /* fullscreen refused */
+  }
+  try {
+    const orientation = screen.orientation as unknown as { lock?: (mode: string) => Promise<void> };
+    await orientation.lock?.("landscape");
+  } catch {
+    /* lock unsupported */
+  }
+}
+
 export function VeloraApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<Sim | null>(null);
@@ -62,6 +84,8 @@ export function VeloraApp() {
   const [muted, setMuted] = useState(false);
   const [touch, setTouch] = useState(false);
   const [linked, setLinked] = useState(0);
+  const [portrait, setPortrait] = useState(false);
+  const [portraitOk, setPortraitOk] = useState(false);
 
   const net = useP2PRoom({ room: "velora", name: "Hunter" });
   const wallet = useSolanaWallet();
@@ -111,6 +135,7 @@ export function VeloraApp() {
     }
     if (blob) sim.setName(nameRef.current || blob.name);
     audioRef.current?.unlock();
+    void tryLandscape();
     startedRef.current = true;
     setStarted(true);
     setShop(false);
@@ -183,8 +208,17 @@ export function VeloraApp() {
   useEffect(() => {
     const sim = ensureSim();
     if (wallet.publicKey !== sim.player.wallet) sim.setWallet(wallet.publicKey);
+    if (wallet.publicKey) void tryLandscape();
     refreshHud();
   }, [wallet.publicKey]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(orientation: portrait)");
+    const apply = () => setPortrait(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     audioRef.current?.setMuted(muted);
@@ -450,7 +484,7 @@ export function VeloraApp() {
     <div className="relative h-dvh w-full overflow-hidden bg-bg text-fg">
       <canvas ref={canvasRef} className="world-canvas" aria-label="Velora hunting grounds" />
 
-      {started && hud && (
+      {started && hud && !touch && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col pad-safe">
           <div className="pointer-events-none flex items-center gap-2">
             <div
@@ -538,8 +572,55 @@ export function VeloraApp() {
         </div>
       )}
 
+      {started && hud && touch && (
+        <div className="pointer-events-none absolute inset-0 z-10 pad-safe">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <div className="mini-hud pointer-events-auto" aria-label={`${hud.name} level ${hud.level}`}>
+                <span className="lv-badge">{hud.level}</span>
+                <div className="w-24">
+                  <div className="flex items-center gap-1" aria-label={`Life points ${hud.hp} of ${hud.maxHp}`}>
+                    <Heart className="size-3 shrink-0 text-hp" aria-hidden="true" />
+                    <div className="meter meter-sm flex-1">
+                      <span className="meter-hp" style={{ width: `${hpRatio * 100}%` }} />
+                    </div>
+                  </div>
+                  <div className="meter meter-xs mt-1" aria-label={`Experience ${hud.xp} of ${hud.xpNext}`}>
+                    <span className="meter-xp" style={{ width: `${xpRatio * 100}%` }} />
+                  </div>
+                </div>
+                <span className="text-[10px] tabular-nums text-muted">
+                  {hud.hp}/{hud.maxHp}
+                </span>
+              </div>
+              <div className="mini-hud pointer-events-auto text-accent" aria-label={`${hud.coins} coins`}>
+                <Coins className="ml-1 size-3.5" aria-hidden="true" />
+                <span className="text-xs font-semibold tabular-nums">{hud.coins}</span>
+              </div>
+            </div>
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              <button type="button" className="round-btn" onClick={toggleShop} aria-label="Provisions">
+                <ShoppingBag className="size-4" aria-hidden="true" />
+              </button>
+              <button type="button" className="round-btn" onClick={toggleSheet} aria-label="Record">
+                <ScrollText className="size-4" aria-hidden="true" />
+              </button>
+              <button type="button" className="round-btn" onClick={toggleWallet} aria-label="Wallet">
+                <Wallet className="size-4" aria-hidden="true" />
+              </button>
+              <button type="button" className="round-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute" : "Mute"}>
+                {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+              </button>
+            </div>
+          </div>
+          <p className="pointer-events-none mt-1 max-w-[16rem] truncate text-[11px] text-accent-2">{hud.objective}</p>
+          {hud.nearNpc && !panelOpen && <p className="pointer-events-none text-[11px] text-muted">Provisioner nearby — tap the bag.</p>}
+          {hud.down && <p className="pointer-events-none mt-2 text-center font-display text-lg text-hp">Dragging you back to camp…</p>}
+        </div>
+      )}
+
       {started && touch && !panelOpen && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-32 z-20 flex items-end justify-between px-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between pad-safe">
           <div
             className="joy pointer-events-auto"
             onPointerDown={(event) => {
@@ -579,6 +660,17 @@ export function VeloraApp() {
           >
             <div ref={knobRef} className="joy-knob" />
           </div>
+          <div className="pointer-events-none flex items-end gap-2">
+            <div className="flex flex-col gap-2 pb-1">
+              <button type="button" className="skill-btn pointer-events-auto" onClick={() => drink("elixir")} disabled={!hud || hud.elixirs <= 0} aria-label="Elixir">
+                <Sparkles className="size-5" aria-hidden="true" />
+                <span className="icon-badge">{hud?.elixirs ?? 0}</span>
+              </button>
+              <button type="button" className="skill-btn pointer-events-auto" onClick={() => drink("tonic")} disabled={!hud || hud.tonics <= 0} aria-label="Tonic">
+                <FlaskConical className="size-5" aria-hidden="true" />
+                <span className="icon-badge">{hud?.tonics ?? 0}</span>
+              </button>
+            </div>
           <button
             type="button"
             className="fab pointer-events-auto"
@@ -595,6 +687,21 @@ export function VeloraApp() {
             }}
           >
             Strike
+          </button>
+          </div>
+        </div>
+      )}
+
+      {started && touch && portrait && !portraitOk && (
+        <div className="veil absolute inset-0 z-40 flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <RotateCw className="size-10 text-accent" aria-hidden="true" />
+          <p className="font-display text-xl">Turn your phone sideways</p>
+          <p className="max-w-xs text-sm text-muted">Velora plays best in landscape.</p>
+          <button type="button" className="btn btn-accent" onClick={() => void tryLandscape()}>
+            Switch to landscape
+          </button>
+          <button type="button" className="text-xs text-muted underline" onClick={() => setPortraitOk(true)}>
+            Keep portrait
           </button>
         </div>
       )}
