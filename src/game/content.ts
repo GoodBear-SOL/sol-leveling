@@ -162,12 +162,12 @@ export function objective(p: {
   level: number;
   points: number;
 }): string {
-  if (p.kills < 1) return "Step east of camp. Aim with the mouse. Strike with click or Space.";
+  if (p.kills < 1) return "Leave camp by any road. Aim with the mouse. Strike with click or Space.";
   if (p.kills < 4) return "Fell a few more beasts. Coins and stats come from the kill.";
-  if (!p.weaponId) return "Open Provisions and buy a blade before you push further east.";
+  if (!p.weaponId) return "Open Provisions and buy a blade before you push further from camp.";
   if (p.points > 0) return "You have unspent stat points. Open the record and assign them.";
-  if (p.level < 8) return "Ashwood starts further east. Stronger beasts pay better.";
-  if (p.level < 18) return "The Rift is east of Ashwood. Armor matters there.";
-  if (p.level < 32) return "The Abyss marks the far east. Lords do not forgive a rush.";
+  if (p.level < 8) return "Ashwood is the next ring out from camp. Stronger beasts pay better.";
+  if (p.level < 18) return "The Rift lies beyond Ashwood. Armor matters there.";
+  if (p.level < 32) return "The Abyss waits in the far corners of the map. Lords do not forgive a rush.";
   return "Keep hunting. Rank S is earned, not given.";
 }
