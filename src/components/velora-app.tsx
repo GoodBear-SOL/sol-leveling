@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Coins, ScrollText, Swords, Volume2, VolumeX, Wallet } from "lucide-react";
+import { Coins, FlaskConical, Heart, ScrollText, ShoppingBag, Sparkles, Volume2, VolumeX, Wallet } from "lucide-react";
 import { createAudio, type GameAudio } from "@/game/audio";
 import { ITEMS, STAT_BLURB, STAT_KEYS, rankOf, type StatKey } from "@/game/content";
 import { drawWorld, type DrawRemote } from "@/game/draw";
@@ -59,7 +59,6 @@ export function VeloraApp() {
   const [sheet, setSheet] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
   const [muted, setMuted] = useState(false);
   const [touch, setTouch] = useState(false);
   const [linked, setLinked] = useState(0);
@@ -164,16 +163,6 @@ export function VeloraApp() {
     refreshHud();
   }
 
-  function say(raw: string) {
-    const sim = simRef.current;
-    const text = textOf(raw, 140);
-    if (!sim || !text) return;
-    const who = sim.player.name || "Hunter";
-    sim.pushLog({ kind: "chat", text, who });
-    sendRef.current({ t: "c", text, name: who });
-    refreshHud();
-  }
-
   useEffect(() => {
     const blob = loadSave();
     if (blob) {
@@ -266,19 +255,6 @@ export function VeloraApp() {
             seen: performance.now(),
           });
         }
-        return;
-      }
-      if (msg.t === "c") {
-        const text = textOf(msg.text, 140);
-        const who = textOf(msg.name, 16) || "Hunter";
-        if (!text) return;
-        sim.pushLog({ kind: "chat", text, who });
-        const remote = remotesRef.current.get(from);
-        if (remote) {
-          remote.bubble = text;
-          remote.bubbleT = 4.2;
-        }
-        refreshHud();
         return;
       }
       if (msg.t === "w") {
@@ -476,62 +452,68 @@ export function VeloraApp() {
 
       {started && hud && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col pad-safe">
-          <div className="pointer-events-auto panel flex flex-wrap items-center gap-3 p-3">
-            <div className="min-w-36 flex-1">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="font-display text-lg leading-none">{hud.name}</p>
-                <p className="text-sm text-accent">
-                  {hud.rankCode} · Lv.{hud.level}
-                </p>
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                {hud.rankTitle} · {hud.zone} {hud.zoneRange}
-              </p>
-              <div className="meter mt-2" aria-label={`Health ${hud.hp} of ${hud.maxHp}`}>
+          <div className="pointer-events-none flex items-center gap-2">
+            <div
+              className="panel pointer-events-auto flex w-40 items-center gap-1.5 px-2 py-1 sm:w-52"
+              aria-label={`Life points ${hud.hp} of ${hud.maxHp}`}
+            >
+              <Heart className="size-3.5 shrink-0 text-hp" aria-hidden="true" />
+              <div className="meter flex-1">
                 <span className="meter-hp" style={{ width: `${hpRatio * 100}%` }} />
               </div>
-              <div className="mt-1 flex justify-between text-xs text-muted">
-                <span>
-                  HP {hud.hp}/{hud.maxHp}
+              <span className="text-xs tabular-nums text-muted">
+                {hud.hp}/{hud.maxHp}
+              </span>
+            </div>
+            <div className="panel pointer-events-auto flex items-center gap-1.5 px-2 py-1 text-accent" aria-label={`${hud.coins} coins`}>
+              <Coins className="size-3.5" aria-hidden="true" />
+              <span className="text-xs font-semibold tabular-nums">{hud.coins}</span>
+            </div>
+          </div>
+
+          <div className="pointer-events-auto panel mt-2 flex items-center gap-2 px-2 py-1.5">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs leading-none">
+                <span className="font-display">{hud.name}</span>
+                <span className="ml-1.5 text-accent">
+                  {hud.rankCode} · Lv.{hud.level}
                 </span>
-                <span>
-                  XP {hud.xp}/{hud.xpNext}
-                </span>
-              </div>
-              <div className="meter mt-1">
+              </p>
+              <div className="meter mt-1" aria-label={`Experience ${hud.xp} of ${hud.xpNext}`}>
                 <span className="meter-xp" style={{ width: `${xpRatio * 100}%` }} />
               </div>
             </div>
-            <div className="flex items-center gap-2 text-accent">
-              <Coins className="size-4" aria-hidden="true" />
-              <span className="font-display text-xl">{hud.coins}</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn" onClick={toggleShop}>
-                <Swords className="mr-1 inline size-4" aria-hidden="true" />
-                Provisions
+            <div className="flex items-center gap-1">
+              <button type="button" className="btn icon-btn" onClick={toggleShop} title="Provisions" aria-label="Provisions">
+                <ShoppingBag className="size-4" aria-hidden="true" />
               </button>
-              <button type="button" className="btn" onClick={toggleSheet}>
-                <ScrollText className="mr-1 inline size-4" aria-hidden="true" />
-                Record
+              <button type="button" className="btn icon-btn" onClick={toggleSheet} title="Record" aria-label="Record">
+                <ScrollText className="size-4" aria-hidden="true" />
               </button>
-              <button type="button" className="btn" onClick={toggleWallet}>
-                <Wallet className="mr-1 inline size-4" aria-hidden="true" />
-                {hud.wallet ? shortKey(hud.wallet) : "Wallet"}
+              <button
+                type="button"
+                className="btn icon-btn"
+                onClick={toggleWallet}
+                title={hud.wallet ? shortKey(hud.wallet) : "Wallet"}
+                aria-label={hud.wallet ? `Wallet ${shortKey(hud.wallet)}` : "Wallet"}
+              >
+                <Wallet className="size-4" aria-hidden="true" />
               </button>
-              <button type="button" className="btn" onClick={() => drink("tonic")} disabled={hud.tonics <= 0}>
-                Tonic {hud.tonics}
+              <button type="button" className="btn icon-btn" onClick={() => drink("tonic")} disabled={hud.tonics <= 0} title={`Tonic ${hud.tonics}`} aria-label={`Tonic ${hud.tonics}`}>
+                <FlaskConical className="size-4" aria-hidden="true" />
+                <span className="icon-badge">{hud.tonics}</span>
               </button>
-              <button type="button" className="btn" onClick={() => drink("elixir")} disabled={hud.elixirs <= 0}>
-                Elixir {hud.elixirs}
+              <button type="button" className="btn icon-btn" onClick={() => drink("elixir")} disabled={hud.elixirs <= 0} title={`Elixir ${hud.elixirs}`} aria-label={`Elixir ${hud.elixirs}`}>
+                <Sparkles className="size-4" aria-hidden="true" />
+                <span className="icon-badge">{hud.elixirs}</span>
               </button>
-              <button type="button" className="btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute" : "Mute"}>
+              <button type="button" className="btn icon-btn" onClick={() => setMuted((m) => !m)} title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute" : "Mute"}>
                 {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
               </button>
             </div>
           </div>
 
-          <p className="pointer-events-none mt-3 max-w-xl text-sm text-accent-2">{hud.objective}</p>
+          <p className="pointer-events-none mt-2 max-w-xl text-xs text-accent-2">{hud.objective}</p>
           {hud.nearNpc && !panelOpen && (
             <p className="pointer-events-none mt-1 text-sm text-muted">The provisioner is beside you. E opens the stall.</p>
           )}
@@ -545,42 +527,19 @@ export function VeloraApp() {
                 {linked > 0 ? `${linked} hunter${linked === 1 ? "" : "s"} linked` : net.joined ? "Gate quiet — you are signed in" : "Seeking the gate relay…"}
               </p>
               <ul className="space-y-1 text-sm">
-                {hud.log.slice(-5).map((line) => (
-                  <li key={line.id} className={line.kind === "chat" ? "text-fg" : "text-muted"}>
-                    {line.kind === "chat" ? `${line.who ?? "Hunter"}: ${line.text}` : line.text}
+                {hud.log.filter((line) => line.kind !== "chat").slice(-4).map((line) => (
+                  <li key={line.id} className="text-muted">
+                    {line.text}
                   </li>
                 ))}
               </ul>
             </div>
-            <form
-              className="pointer-events-auto flex w-full gap-2 sm:max-w-md"
-              onSubmit={(event) => {
-                event.preventDefault();
-                say(draft);
-                setDraft("");
-              }}
-            >
-              <label className="sr-only" htmlFor="say">
-                Say something to nearby hunters
-              </label>
-              <input
-                id="say"
-                className="field"
-                value={draft}
-                maxLength={140}
-                placeholder="Speak to other hunters"
-                onChange={(event) => setDraft(event.target.value)}
-              />
-              <button type="submit" className="btn btn-accent">
-                Say
-              </button>
-            </form>
           </div>
         </div>
       )}
 
       {started && touch && !panelOpen && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-36 z-20 flex items-end justify-between px-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-32 z-20 flex items-end justify-between px-4">
           <div
             className="joy pointer-events-auto"
             onPointerDown={(event) => {
