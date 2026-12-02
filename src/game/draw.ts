@@ -137,7 +137,6 @@ export function drawWorld(
         drawHunter(ctx, pos.x, pos.y, zoom, remote.fx, remote.fy, cloakFor(remote.id), remote.swing, 1);
         label(ctx, pos.x, pos.y - 30 * zoom, `${remote.name}  ${remote.rank}${remote.level}`, "#e7efe6");
         if (remote.hp < remote.maxHp) bar(ctx, pos.x, pos.y - 22 * zoom, 28 * zoom, remote.hp / remote.maxHp, "#d4654a");
-        if (remote.bubble && remote.bubbleT > 0) bubble(ctx, pos.x, pos.y - 48 * zoom, remote.bubble);
       },
     });
   }
@@ -252,13 +251,6 @@ function drawHunter(
   ctx.translate(swing > 0 ? 3 : 0, swing > 0 ? -2 : 0);
   ctx.fillStyle = "#c8c2b4";
   ctx.fillRect(4, -1.1, 14, 2.2);
-  ctx.fillStyle = "#e6a04a";
-  ctx.beginPath();
-  ctx.moveTo(16, -3.2);
-  ctx.lineTo(23, 0);
-  ctx.lineTo(16, 3.2);
-  ctx.closePath();
-  ctx.fill();
   if (swing > 0) {
     ctx.strokeStyle = "rgba(243,215,161,0.85)";
     ctx.lineWidth = 2;
@@ -391,22 +383,6 @@ function label(ctx: CanvasRenderingContext2D, x: number, y: number, text: string
   ctx.fillText(text, x + 1, y + 1);
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
-  ctx.restore();
-}
-
-function bubble(ctx: CanvasRenderingContext2D, x: number, y: number, text: string) {
-  const shown = text.length > 42 ? `${text.slice(0, 40)}…` : text;
-  ctx.save();
-  ctx.font = "500 12px Outfit, Liberation Sans, sans-serif";
-  const width = Math.min(180, ctx.measureText(shown).width + 16);
-  ctx.fillStyle = "rgba(22,33,28,0.92)";
-  ctx.strokeStyle = "#2c4036";
-  roundRect(ctx, x - width / 2, y - 18, width, 22, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#e7efe6";
-  ctx.textAlign = "center";
-  ctx.fillText(shown, x, y - 3);
   ctx.restore();
 }
 
