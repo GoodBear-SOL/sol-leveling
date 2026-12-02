@@ -195,3 +195,49 @@
   line-height: 14px;
   text-align: center;
 }
+
+.meter-sm { height: 0.4rem; }
+.meter-xs { height: 0.2rem; }
+
+.mini-hud {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+
+.lv-badge {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.round-btn,
+.skill-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  color: var(--color-fg);
+}
+
+.round-btn { width: 2rem; height: 2rem; }
+.skill-btn { width: 2.75rem; height: 2.75rem; }
+.skill-btn:disabled { opacity: 0.4; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .joy { width: 6rem; height: 6rem; }
+  .joy-knob { width: 2.4rem; height: 2.4rem; left: 1.8rem; top: 1.8rem; }
+  .fab { width: 4rem; height: 4rem; }
+}
